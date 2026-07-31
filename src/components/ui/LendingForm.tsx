@@ -8,7 +8,7 @@ type LendingFormValues = {
     lendDate: string;
 };
 
-// リスト表示用の型定義（IDでの紐付けが不要になったためequipmentIdを削除）
+// 
 type LendingRecord = {
     id: number;
     equipmentName: string;
@@ -17,19 +17,28 @@ type LendingRecord = {
 };
 
 export default function LendingForm() {
+
+    //日付だけ取得？
     const today = new Date().toISOString().split('T')[0];
 
+    //LendingFormValuesの型を指定して初期値設定
     const defaultValues: LendingFormValues = {
         equipmentName: '', // 初期値を空文字に
         userName: '',
         lendDate: today,
     };
 
-    const { register, handleSubmit, reset, formState: { errors } } = useForm<LendingFormValues>({
+    //useFormを初期化し、必要な機能（登録、送信、リセット、エラー情報）を取り出す
+    const { register, handleSubmit, reset, 
+        //formstateには色ロナ機能が入っていてその中のkeyの{errors}をとっている？
+        formState: { errors } } = useForm<LendingFormValues>({
+        // 先ほど作った初期値をセット
         defaultValues,
     });
 
+    // 貸出記録のリストを管理する状態（最初は空の配列）
     const [lendingList, setLendingList] = useState<LendingRecord[]>([]);
+    // 次に登録する記録のIDを管理する状態（1からスタート）
     const [maxId, setMaxId] = useState(1);
 
     // 貸出データを登録（リストへ追加）
@@ -79,7 +88,9 @@ export default function LendingForm() {
                             required: '備品名は必須入力です',
                         })}
                     />
-                    <div className="error" style={{ color: 'red' }}>{errors.equipmentName?.message}</div>
+                    <div className="error" style={{ color: 'red' }}>{errors.
+                    //もし本当にequipmentNameがあったらエラー内容を出す
+                    equipmentName?.message}</div>
                 </div>
 
                 <div>
@@ -124,14 +135,14 @@ export default function LendingForm() {
                 <ul>
                     {lendingList.map(record => (
                         <li key={record.id} style={{ marginBottom: '8px' }}>
-                            <strong>{record.userName}</strong> さんが 「{record.equipmentName}」 を借りました (日付: {record.lendDate})
+                            <strong>{record.userName}</strong> さんが {record.equipmentName}」 を借りました (日付: {record.lendDate})
                             <button 
                                 type="button" 
                                 onClick={handleRemove} 
                                 data-id={record.id}
                                 style={{ marginLeft: '8px' }}
                             >
-                                取消
+                                返却
                             </button>
                         </li>
                     ))}
